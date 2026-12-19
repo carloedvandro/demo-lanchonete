@@ -655,7 +655,7 @@
         <h1>Seu lanche favorito direto no WhatsApp.</h1>
         <p>Demonstração de cardápio digital para restaurantes e lanchonetes. O cliente escolhe, toca no botão e já envia o pedido pronto para o WhatsApp do estabelecimento.</p>
         <div class="actions">
-          <a class="btn btn-primary whats-link" href="#" data-message="Olá! Quero fazer um pedido.">Pedir no WhatsApp</a>
+          <a class="btn btn-primary whats-link order-link" href="#" data-message="Olá! Quero fazer um pedido.">Pedir no WhatsApp</a>
           <a class="btn btn-secondary" href="#cardapio">Ver cardápio</a>
         </div>
         <div class="info-row" aria-label="Informações do estabelecimento">
@@ -979,6 +979,14 @@
       if (!cart.length) return;
       event.preventDefault();
       openCart();
+    });
+
+    document.querySelectorAll(".order-link").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        if (!cart.length) return;
+        event.preventDefault();
+        openCart();
+      });
     });
 
     cartOverlay.addEventListener("click", closeCart);
