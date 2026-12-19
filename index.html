@@ -28,6 +28,8 @@
       color: var(--text);
     }
 
+    body.cart-open { overflow: hidden; }
+
     a { color: inherit; text-decoration: none; }
     .container { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
 
@@ -424,8 +426,9 @@
       inset: 0;
       z-index: 50;
       display: none;
-      background: rgba(0,0,0,.62);
+      background: rgba(0,0,0,.72);
       backdrop-filter: blur(5px);
+      touch-action: none;
     }
 
     .cart-overlay.open { display: block; }
@@ -437,11 +440,15 @@
       z-index: 60;
       display: flex;
       flex-direction: column;
-      width: min(440px, 100vw);
+      width: min(480px, 100vw);
+      height: 100vh;
       height: 100dvh;
       background: #18100c;
       border-left: 1px solid var(--line);
       box-shadow: -24px 0 60px rgba(0,0,0,.42);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       transform: translateX(105%);
       visibility: hidden;
       transition: transform .22s ease, visibility .22s ease;
@@ -450,12 +457,16 @@
     .cart-drawer.open { transform: translateX(0); visibility: visible; }
 
     .cart-header {
+      position: sticky;
+      top: 0;
+      z-index: 3;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       padding: 18px 18px 14px;
       border-bottom: 1px solid var(--line);
+      background: #18100c;
     }
 
     .cart-header h2 { margin: 0; font-size: 1.35rem; }
@@ -475,12 +486,11 @@
     }
 
     .cart-items {
-      flex: 1;
-      overflow: auto;
+      flex: 0 0 auto;
       display: grid;
       align-content: start;
-      gap: 12px;
-      padding: 16px 18px;
+      gap: 10px;
+      padding: 14px 16px;
     }
 
     .cart-empty {
@@ -498,7 +508,7 @@
       gap: 12px;
       border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 14px;
+      padding: 12px;
       background: rgba(255,255,255,.045);
     }
 
@@ -533,56 +543,70 @@
 
     .qty-control strong { min-width: 20px; text-align: center; }
 
+    .item-actions {
+      display: grid;
+      justify-items: end;
+      align-content: center;
+      gap: 8px;
+    }
+
     .remove-item {
-      grid-column: 1 / -1;
-      justify-self: end;
       border: 0;
       padding: 0;
       background: transparent;
       color: #ff9f9f;
       cursor: pointer;
+      font-size: .82rem;
       font-weight: 800;
     }
 
     .cart-form {
       display: grid;
-      gap: 10px;
-      padding: 14px 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+      padding: 12px 16px;
       border-top: 1px solid var(--line);
     }
 
     .cart-form label {
       display: grid;
-      gap: 6px;
+      gap: 5px;
       color: var(--muted);
-      font-size: .84rem;
+      font-size: .82rem;
       font-weight: 750;
     }
+
+    .cart-form .wide-field { grid-column: 1 / -1; }
 
     .cart-form input,
     .cart-form select,
     .cart-form textarea {
       width: 100%;
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 11px 12px;
+      border-radius: 13px;
+      padding: 9px 11px;
       background: rgba(255,255,255,.065);
       color: var(--text);
       font: inherit;
       outline: none;
     }
 
-    .cart-form textarea { min-height: 70px; resize: vertical; }
+    .cart-form textarea { min-height: 52px; resize: vertical; }
     .cart-form input:focus,
     .cart-form select:focus,
     .cart-form textarea:focus { border-color: rgba(37,211,102,.55); }
+    .cart-form .field-error { border-color: #ff7070 !important; box-shadow: 0 0 0 3px rgba(255,112,112,.12); }
 
     .cart-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 3;
       display: grid;
       gap: 12px;
+      margin-top: auto;
       padding: 14px 18px 18px;
       border-top: 1px solid var(--line);
-      background: rgba(0,0,0,.14);
+      background: #18100c;
     }
 
     .cart-total {
@@ -634,6 +658,12 @@
       .buy { justify-items: start; grid-template-columns: 1fr auto; align-items: center; }
       .whats-float .float-label { display: none; }
       .whats-float { min-width: 56px; height: 56px; padding: 0 12px; justify-content: center; }
+      .cart-drawer { width: 100vw; border-left: 0; }
+      .cart-header { padding: 14px 14px 12px; }
+      .cart-items { padding: 12px 14px; }
+      .cart-form { padding: 10px 14px; }
+      .cart-footer { padding: 12px 14px 14px; }
+      .send-order, .clear-cart { padding-top: 12px; padding-bottom: 12px; }
     }
   </style>
 </head>
@@ -798,13 +828,16 @@
     <div class="cart-items" id="cartItems"></div>
 
     <div class="cart-form" aria-label="Dados do pedido">
-      <label>
+      <label class="wide-field">
         Nome
         <input id="customerName" type="text" autocomplete="name" placeholder="Seu nome">
       </label>
       <label>
-        Entrega ou retirada
-        <input id="customerAddress" type="text" placeholder="Endereço para entrega ou 'retirada no balcão'">
+        Tipo de pedido
+        <select id="orderType">
+          <option value="Entrega">Entrega</option>
+          <option value="Retirada no balcão">Retirada no balcão</option>
+        </select>
       </label>
       <label>
         Forma de pagamento
@@ -815,7 +848,11 @@
           <option>Combinar no WhatsApp</option>
         </select>
       </label>
-      <label>
+      <label class="wide-field" id="addressField">
+        Endereço para entrega
+        <input id="customerAddress" type="text" autocomplete="street-address" placeholder="Rua, número, bairro e complemento">
+      </label>
+      <label class="wide-field">
         Observações
         <textarea id="orderNotes" placeholder="Ex.: sem cebola, troco para R$ 50, ponto da carne..."></textarea>
       </label>
@@ -843,6 +880,8 @@
     const cartItems = document.getElementById("cartItems");
     const cartTotal = document.getElementById("cartTotal");
     const customerName = document.getElementById("customerName");
+    const orderType = document.getElementById("orderType");
+    const addressField = document.getElementById("addressField");
     const customerAddress = document.getElementById("customerAddress");
     const paymentMethod = document.getElementById("paymentMethod");
     const orderNotes = document.getElementById("orderNotes");
@@ -885,9 +924,12 @@
         return `${index + 1}. ${entry.quantity}x ${entry.item} — R$ ${lineTotal}`;
       });
       const name = customerName.value.trim() || "Não informado";
-      const address = customerAddress.value.trim() || "Não informado";
+      const type = orderType.value;
+      const fulfillment = type === "Entrega"
+        ? `Entrega no endereço: ${customerAddress.value.trim() || "Não informado"}`
+        : "Retirada no balcão";
       const notes = orderNotes.value.trim() || "Sem observações";
-      return `Olá! Quero fazer um pedido:\n\n${lines.join("\n")}\n\nTotal estimado: R$ ${formatMoney(cartValue())}\n\nNome: ${name}\nEntrega/retirada: ${address}\nForma de pagamento: ${paymentMethod.value}\nObservações: ${notes}`;
+      return `Olá! Quero fazer um pedido:\n\n${lines.join("\n")}\n\nTotal estimado: R$ ${formatMoney(cartValue())}\n\nNome: ${name}\n${fulfillment}\nForma de pagamento: ${paymentMethod.value}\nObservações: ${notes}`;
     }
 
     function renderCart() {
@@ -913,26 +955,37 @@
               <div class="unit">R$ ${formatMoney(unit)} cada</div>
               <div class="line-total">R$ ${formatMoney(lineTotal)}</div>
             </div>
-            <div class="qty-control" aria-label="Quantidade de ${escapeHtml(entry.item)}">
-              <button type="button" data-action="decrease" aria-label="Diminuir quantidade">−</button>
-              <strong>${entry.quantity}</strong>
-              <button type="button" data-action="increase" aria-label="Aumentar quantidade">+</button>
+            <div class="item-actions">
+              <div class="qty-control" aria-label="Quantidade de ${escapeHtml(entry.item)}">
+                <button type="button" data-action="decrease" aria-label="Diminuir quantidade">−</button>
+                <strong>${entry.quantity}</strong>
+                <button type="button" data-action="increase" aria-label="Aumentar quantidade">+</button>
+              </div>
+              <button class="remove-item" type="button" data-action="remove">Remover</button>
             </div>
-            <button class="remove-item" type="button" data-action="remove">Remover item</button>
           </article>`;
       }).join("");
     }
 
     function openCart() {
+      document.body.classList.add("cart-open");
       cartOverlay.classList.add("open");
       cartDrawer.classList.add("open");
       cartDrawer.setAttribute("aria-hidden", "false");
     }
 
     function closeCart() {
+      document.body.classList.remove("cart-open");
       cartOverlay.classList.remove("open");
       cartDrawer.classList.remove("open");
       cartDrawer.setAttribute("aria-hidden", "true");
+    }
+
+    function updateAddressVisibility() {
+      const delivery = orderType.value === "Entrega";
+      addressField.classList.toggle("hidden", !delivery);
+      customerAddress.required = delivery;
+      if (!delivery) customerAddress.classList.remove("field-error");
     }
 
     function showToast(message) {
@@ -996,6 +1049,9 @@
       if (event.key === "Escape") closeCart();
     });
 
+    orderType.addEventListener("change", updateAddressVisibility);
+    customerAddress.addEventListener("input", () => customerAddress.classList.remove("field-error"));
+
     cartItems.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-action]");
       if (!button) return;
@@ -1021,9 +1077,16 @@
         showToast("Adicione pelo menos um item antes de enviar.");
         return;
       }
+      if (orderType.value === "Entrega" && !customerAddress.value.trim()) {
+        customerAddress.classList.add("field-error");
+        customerAddress.focus();
+        showToast("Informe o endereço para entrega ou escolha retirada no balcão.");
+        return;
+      }
       window.open(whatsappUrl(cartMessage()), "_blank", "noopener");
     });
 
+    updateAddressVisibility();
     updateWhatsLinks();
   </script>
 </body>
