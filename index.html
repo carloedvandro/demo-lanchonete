@@ -612,6 +612,67 @@
     .cart-form textarea:focus { border-color: rgba(37,211,102,.55); }
     .cart-form .field-error { border-color: #ff7070 !important; box-shadow: 0 0 0 3px rgba(255,112,112,.12); }
 
+    .coupon-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .coupon-input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+    }
+
+    .coupon-input-row input { text-transform: uppercase; }
+
+    .coupon-input-row button {
+      border: 1px solid rgba(37,211,102,.38);
+      border-radius: 13px;
+      padding: 9px 11px;
+      background: rgba(37,211,102,.11);
+      color: #b9f7cf;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .coupon-input-row #removeCoupon {
+      border-color: rgba(255,159,159,.28);
+      background: rgba(255,159,159,.08);
+      color: #ffb9b9;
+    }
+
+    .coupon-feedback {
+      min-height: 16px;
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .coupon-feedback.success { color: #91f2b3; }
+    .coupon-feedback.error { color: #ff9f9f; }
+
+    .cart-breakdown {
+      display: grid;
+      gap: 6px;
+    }
+
+    .cart-breakdown > div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cart-breakdown > div:not(.cart-total) {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .discount-row strong { color: #91f2b3; }
+    .cart-breakdown .cart-total {
+      padding-top: 7px;
+      border-top: 1px solid var(--line);
+    }
+
     .cart-footer {
       position: sticky;
       bottom: 0;
@@ -872,6 +933,15 @@
         Endereço para entrega
         <input id="customerAddress" type="text" autocomplete="street-address" placeholder="Rua, número, bairro e complemento">
       </label>
+      <div class="wide-field coupon-field">
+        <label for="couponCode">Cupom de desconto</label>
+        <div class="coupon-input-row">
+          <input id="couponCode" type="text" inputmode="text" autocomplete="off" placeholder="Ex.: LANCHE05">
+          <button id="applyCoupon" type="button">Aplicar</button>
+          <button id="removeCoupon" class="hidden" type="button">Remover</button>
+        </div>
+        <div class="coupon-feedback" id="couponFeedback" aria-live="polite"></div>
+      </div>
       <label class="wide-field">
         Observações
         <textarea id="orderNotes" placeholder="Ex.: sem cebola, troco para R$ 50, ponto da carne..."></textarea>
@@ -879,7 +949,11 @@
     </div>
 
     <div class="cart-footer">
-      <div class="cart-total"><span>Total estimado</span><strong id="cartTotal">R$ 0,00</strong></div>
+      <div class="cart-breakdown">
+        <div><span>Subtotal</span><strong id="cartSubtotal">R$ 0,00</strong></div>
+        <div class="discount-row hidden" id="discountRow"><span id="discountLabel">Desconto</span><strong id="cartDiscount">-R$ 0,00</strong></div>
+        <div class="cart-total"><span>Total estimado</span><strong id="cartTotal">R$ 0,00</strong></div>
+      </div>
       <div class="cart-actions">
         <button class="send-order" type="button">Enviar pedido no WhatsApp</button>
         <button class="clear-cart" type="button">Limpar</button>
@@ -891,14 +965,27 @@
 
   <script>
     const WHATSAPP_NUMBER = "5511970492228";
+    const AVAILABLE_COUPONS = {
+      LANCHE05: { percent: 5 },
+      LANCHE10: { percent: 10 }
+    };
     const cart = [];
+    let appliedCoupon = null;
     const floatLink = document.querySelector(".whats-float");
     const floatLabel = document.querySelector(".float-label");
     const cartCount = document.querySelector(".cart-count");
     const cartOverlay = document.getElementById("cartOverlay");
     const cartDrawer = document.getElementById("cartDrawer");
     const cartItems = document.getElementById("cartItems");
+    const cartSubtotalEl = document.getElementById("cartSubtotal");
+    const cartDiscountEl = document.getElementById("cartDiscount");
+    const discountRow = document.getElementById("discountRow");
+    const discountLabel = document.getElementById("discountLabel");
     const cartTotal = document.getElementById("cartTotal");
+    const couponCode = document.getElementById("couponCode");
+    const couponFeedback = document.getElementById("couponFeedback");
+    const applyCouponButton = document.getElementById("applyCoupon");
+    const removeCouponButton = document.getElementById("removeCoupon");
     const customerName = document.getElementById("customerName");
     const orderType = document.getElementById("orderType");
     const addressField = document.getElementById("addressField");
@@ -938,6 +1025,23 @@
       return cart.reduce((sum, entry) => sum + parsePrice(entry.price) * entry.quantity, 0);
     }
 
+    function couponDiscountValue() {
+      if (!appliedCoupon) return 0;
+      const subtotal = cartValue();
+      const percent = AVAILABLE_COUPONS[appliedCoupon].percent;
+      return Math.round(subtotal * percent) / 100;
+    }
+
+    function cartTotalWithDiscount() {
+      return Math.max(0, cartValue() - couponDiscountValue());
+    }
+
+    function couponLine() {
+      if (!appliedCoupon) return "";
+      const percent = AVAILABLE_COUPONS[appliedCoupon].percent;
+      return `\nCupom ${appliedCoupon} (-${percent}%): -R$ ${formatMoney(couponDiscountValue())}`;
+    }
+
     function cartMessage() {
       const lines = cart.map((entry, index) => {
         const lineTotal = formatMoney(parsePrice(entry.price) * entry.quantity);
@@ -949,7 +1053,7 @@
         ? `Entrega no endereço: ${customerAddress.value.trim() || "Não informado"}`
         : "Retirada no balcão";
       const notes = orderNotes.value.trim() || "Sem observações";
-      return `Olá! Quero fazer um pedido:\n\n${lines.join("\n")}\n\nTotal estimado: R$ ${formatMoney(cartValue())}\n\nNome: ${name}\n${fulfillment}\nForma de pagamento: ${paymentMethod.value}\nObservações: ${notes}`;
+      return `Olá! Quero fazer um pedido:\n\n${lines.join("\n")}\n\nSubtotal: R$ ${formatMoney(cartValue())}${couponLine()}\nTotal estimado: R$ ${formatMoney(cartTotalWithDiscount())}\n\nNome: ${name}\n${fulfillment}\nForma de pagamento: ${paymentMethod.value}\nObservações: ${notes}`;
     }
 
     function renderCart() {
@@ -958,7 +1062,15 @@
       cartCount.classList.toggle("hidden", quantity === 0);
       floatLabel.textContent = quantity ? "Ver pedido" : "Pedir agora";
       floatLink.href = whatsappUrl(floatLink.dataset.message);
-      cartTotal.textContent = `R$ ${formatMoney(cartValue())}`;
+      const subtotal = cartValue();
+      const discount = couponDiscountValue();
+      cartSubtotalEl.textContent = `R$ ${formatMoney(subtotal)}`;
+      cartDiscountEl.textContent = `-R$ ${formatMoney(discount)}`;
+      discountRow.classList.toggle("hidden", !appliedCoupon || subtotal === 0);
+      if (appliedCoupon) {
+        discountLabel.textContent = `Cupom ${appliedCoupon} (-${AVAILABLE_COUPONS[appliedCoupon].percent}%)`;
+      }
+      cartTotal.textContent = `R$ ${formatMoney(cartTotalWithDiscount())}`;
 
       if (!cart.length) {
         cartItems.innerHTML = `<div class="cart-empty">Seu pedido está vazio.<br>Adicione itens do cardápio para revisar antes de enviar.</div>`;
@@ -1006,6 +1118,40 @@
       addressField.classList.toggle("hidden", !delivery);
       customerAddress.required = delivery;
       if (!delivery) customerAddress.classList.remove("field-error");
+    }
+
+    function setCouponFeedback(message, type) {
+      couponFeedback.textContent = message;
+      couponFeedback.className = `coupon-feedback ${type || ""}`.trim();
+    }
+
+    function updateCouponButtons() {
+      removeCouponButton.classList.toggle("hidden", !appliedCoupon);
+    }
+
+    function applyCoupon() {
+      const code = couponCode.value.trim().toUpperCase();
+      couponCode.value = code;
+      if (!code) {
+        setCouponFeedback("Digite um cupom para aplicar.", "error");
+        return;
+      }
+      if (!AVAILABLE_COUPONS[code]) {
+        setCouponFeedback("Cupom inválido ou inativo.", "error");
+        return;
+      }
+      appliedCoupon = code;
+      setCouponFeedback(`Cupom ${code} aplicado: ${AVAILABLE_COUPONS[code].percent}% de desconto.`, "success");
+      updateCouponButtons();
+      renderCart();
+    }
+
+    function removeCoupon() {
+      appliedCoupon = null;
+      couponCode.value = "";
+      setCouponFeedback("Cupom removido.", "");
+      updateCouponButtons();
+      renderCart();
     }
 
     function showToast(message) {
@@ -1078,6 +1224,14 @@
 
     orderType.addEventListener("change", updateAddressVisibility);
     customerAddress.addEventListener("input", () => customerAddress.classList.remove("field-error"));
+    applyCouponButton.addEventListener("click", applyCoupon);
+    removeCouponButton.addEventListener("click", removeCoupon);
+    couponCode.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        applyCoupon();
+      }
+    });
 
     cartItems.addEventListener("click", (event) => {
       const button = event.target.closest("button[data-action]");
@@ -1114,6 +1268,7 @@
     });
 
     updateAddressVisibility();
+    updateCouponButtons();
     updateWhatsLinks();
   </script>
 </body>
