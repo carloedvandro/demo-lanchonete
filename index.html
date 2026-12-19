@@ -419,6 +419,202 @@
       transform: translate(-50%, 0);
     }
 
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      background: rgba(0,0,0,.62);
+      backdrop-filter: blur(5px);
+    }
+
+    .cart-overlay.open { display: block; }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      width: min(440px, 100vw);
+      height: 100dvh;
+      background: #18100c;
+      border-left: 1px solid var(--line);
+      box-shadow: -24px 0 60px rgba(0,0,0,.42);
+      transform: translateX(105%);
+      visibility: hidden;
+      transition: transform .22s ease, visibility .22s ease;
+    }
+
+    .cart-drawer.open { transform: translateX(0); visibility: visible; }
+
+    .cart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cart-header h2 { margin: 0; font-size: 1.35rem; }
+
+    .cart-close {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.4rem;
+      line-height: 1;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow: auto;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+      padding: 16px 18px;
+    }
+
+    .cart-empty {
+      border: 1px dashed rgba(255,255,255,.2);
+      border-radius: 18px;
+      padding: 18px;
+      color: var(--muted);
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255,255,255,.045);
+    }
+
+    .cart-item h3 { margin: 0 0 6px; font-size: 1rem; }
+    .cart-item .unit { color: var(--muted); font-size: .88rem; }
+    .cart-item .line-total { color: #ffd08a; font-weight: 950; margin-top: 8px; }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      align-self: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px;
+      background: rgba(255,255,255,.05);
+    }
+
+    .qty-control button {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255,255,255,.1);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 950;
+      font-size: 1rem;
+    }
+
+    .qty-control strong { min-width: 20px; text-align: center; }
+
+    .remove-item {
+      grid-column: 1 / -1;
+      justify-self: end;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: #ff9f9f;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .cart-form {
+      display: grid;
+      gap: 10px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .cart-form label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: .84rem;
+      font-weight: 750;
+    }
+
+    .cart-form input,
+    .cart-form select,
+    .cart-form textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: rgba(255,255,255,.065);
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    .cart-form textarea { min-height: 70px; resize: vertical; }
+    .cart-form input:focus,
+    .cart-form select:focus,
+    .cart-form textarea:focus { border-color: rgba(37,211,102,.55); }
+
+    .cart-footer {
+      display: grid;
+      gap: 12px;
+      padding: 14px 18px 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(0,0,0,.14);
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.08rem;
+      font-weight: 950;
+    }
+
+    .cart-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+
+    .send-order {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 16px;
+      background: var(--green);
+      color: #062e16;
+      cursor: pointer;
+      font-weight: 950;
+    }
+
+    .clear-cart {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 13px 14px;
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 850;
+    }
+
     .hidden { display: none !important; }
 
     @media (max-width: 840px) {
@@ -591,13 +787,65 @@
     <span class="cart-count hidden" aria-label="Itens no pedido">0</span>
   </a>
 
+  <div class="cart-overlay" id="cartOverlay"></div>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Revisão do pedido">
+    <div class="cart-header">
+      <h2>Seu pedido</h2>
+      <button class="cart-close" type="button" aria-label="Fechar pedido">×</button>
+    </div>
+
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-form" aria-label="Dados do pedido">
+      <label>
+        Nome
+        <input id="customerName" type="text" autocomplete="name" placeholder="Seu nome">
+      </label>
+      <label>
+        Entrega ou retirada
+        <input id="customerAddress" type="text" placeholder="Endereço para entrega ou 'retirada no balcão'">
+      </label>
+      <label>
+        Forma de pagamento
+        <select id="paymentMethod">
+          <option>Pix</option>
+          <option>Cartão</option>
+          <option>Dinheiro</option>
+          <option>Combinar no WhatsApp</option>
+        </select>
+      </label>
+      <label>
+        Observações
+        <textarea id="orderNotes" placeholder="Ex.: sem cebola, troco para R$ 50, ponto da carne..."></textarea>
+      </label>
+    </div>
+
+    <div class="cart-footer">
+      <div class="cart-total"><span>Total estimado</span><strong id="cartTotal">R$ 0,00</strong></div>
+      <div class="cart-actions">
+        <button class="send-order" type="button">Enviar pedido no WhatsApp</button>
+        <button class="clear-cart" type="button">Limpar</button>
+      </div>
+    </div>
+  </aside>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const WHATSAPP_NUMBER = "5511999999999";
+    const WHATSAPP_NUMBER = "5511970492228";
     const cart = [];
     const floatLink = document.querySelector(".whats-float");
+    const floatLabel = document.querySelector(".float-label");
     const cartCount = document.querySelector(".cart-count");
+    const cartOverlay = document.getElementById("cartOverlay");
+    const cartDrawer = document.getElementById("cartDrawer");
+    const cartItems = document.getElementById("cartItems");
+    const cartTotal = document.getElementById("cartTotal");
+    const customerName = document.getElementById("customerName");
+    const customerAddress = document.getElementById("customerAddress");
+    const paymentMethod = document.getElementById("paymentMethod");
+    const orderNotes = document.getElementById("orderNotes");
     const toast = document.getElementById("toast");
     let toastTimer;
 
@@ -605,33 +853,111 @@
       return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     }
 
-    function cartMessage() {
-      const lines = cart.map((entry, index) => `${index + 1}. ${entry.item} — R$ ${entry.price}`);
-      const total = cart.reduce((sum, entry) => sum + Number(entry.price.replace(",", ".")), 0);
-      const totalText = total.toFixed(2).replace(".", ",");
-      return `Olá! Quero fazer um pedido:\n\n${lines.join("\n")}\n\nTotal estimado: R$ ${totalText}\n\nNome:\nEndereço/retirada:\nForma de pagamento:\nObservações:`;
+    function parsePrice(price) {
+      return Number(price.replace(",", "."));
     }
 
-    function updateCartUi() {
-      cartCount.textContent = cart.length;
-      cartCount.classList.toggle("hidden", cart.length === 0);
-      floatLink.href = whatsappUrl(cart.length ? cartMessage() : floatLink.dataset.message);
+    function formatMoney(value) {
+      return value.toFixed(2).replace(".", ",");
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function cartQuantity() {
+      return cart.reduce((sum, entry) => sum + entry.quantity, 0);
+    }
+
+    function cartValue() {
+      return cart.reduce((sum, entry) => sum + parsePrice(entry.price) * entry.quantity, 0);
+    }
+
+    function cartMessage() {
+      const lines = cart.map((entry, index) => {
+        const lineTotal = formatMoney(parsePrice(entry.price) * entry.quantity);
+        return `${index + 1}. ${entry.quantity}x ${entry.item} — R$ ${lineTotal}`;
+      });
+      const name = customerName.value.trim() || "Não informado";
+      const address = customerAddress.value.trim() || "Não informado";
+      const notes = orderNotes.value.trim() || "Sem observações";
+      return `Olá! Quero fazer um pedido:\n\n${lines.join("\n")}\n\nTotal estimado: R$ ${formatMoney(cartValue())}\n\nNome: ${name}\nEntrega/retirada: ${address}\nForma de pagamento: ${paymentMethod.value}\nObservações: ${notes}`;
+    }
+
+    function renderCart() {
+      const quantity = cartQuantity();
+      cartCount.textContent = quantity;
+      cartCount.classList.toggle("hidden", quantity === 0);
+      floatLabel.textContent = quantity ? "Ver pedido" : "Pedir agora";
+      floatLink.href = whatsappUrl(floatLink.dataset.message);
+      cartTotal.textContent = `R$ ${formatMoney(cartValue())}`;
+
+      if (!cart.length) {
+        cartItems.innerHTML = `<div class="cart-empty">Seu pedido está vazio.<br>Adicione itens do cardápio para revisar antes de enviar.</div>`;
+        return;
+      }
+
+      cartItems.innerHTML = cart.map((entry, index) => {
+        const unit = parsePrice(entry.price);
+        const lineTotal = unit * entry.quantity;
+        return `
+          <article class="cart-item" data-index="${index}">
+            <div>
+              <h3>${escapeHtml(entry.item)}</h3>
+              <div class="unit">R$ ${formatMoney(unit)} cada</div>
+              <div class="line-total">R$ ${formatMoney(lineTotal)}</div>
+            </div>
+            <div class="qty-control" aria-label="Quantidade de ${escapeHtml(entry.item)}">
+              <button type="button" data-action="decrease" aria-label="Diminuir quantidade">−</button>
+              <strong>${entry.quantity}</strong>
+              <button type="button" data-action="increase" aria-label="Aumentar quantidade">+</button>
+            </div>
+            <button class="remove-item" type="button" data-action="remove">Remover item</button>
+          </article>`;
+      }).join("");
+    }
+
+    function openCart() {
+      cartOverlay.classList.add("open");
+      cartDrawer.classList.add("open");
+      cartDrawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeCart() {
+      cartOverlay.classList.remove("open");
+      cartDrawer.classList.remove("open");
+      cartDrawer.setAttribute("aria-hidden", "true");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
     }
 
     function updateWhatsLinks() {
       document.querySelectorAll(".whats-link:not(.whats-float)").forEach((link) => {
         link.href = whatsappUrl(link.dataset.message || "Olá!");
       });
-      updateCartUi();
+      renderCart();
     }
 
     function addItem(item, price) {
-      cart.push({ item, price });
-      updateCartUi();
-      toast.textContent = `${item} adicionado. Toque em “Pedir agora” para enviar tudo no WhatsApp.`;
-      toast.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      const existing = cart.find((entry) => entry.item === item);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ item, price, quantity: 1 });
+      }
+      renderCart();
+      showToast(`${item} adicionado. Toque em “Ver pedido” para revisar antes de enviar.`);
     }
 
     document.querySelectorAll(".tab").forEach((tab) => {
@@ -647,6 +973,47 @@
 
     document.querySelectorAll(".add-btn").forEach((button) => {
       button.addEventListener("click", () => addItem(button.dataset.item, button.dataset.price));
+    });
+
+    floatLink.addEventListener("click", (event) => {
+      if (!cart.length) return;
+      event.preventDefault();
+      openCart();
+    });
+
+    cartOverlay.addEventListener("click", closeCart);
+    document.querySelector(".cart-close").addEventListener("click", closeCart);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeCart();
+    });
+
+    cartItems.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const itemElement = button.closest(".cart-item");
+      const index = Number(itemElement.dataset.index);
+      const entry = cart[index];
+      if (!entry) return;
+
+      if (button.dataset.action === "increase") entry.quantity += 1;
+      if (button.dataset.action === "decrease") entry.quantity -= 1;
+      if (button.dataset.action === "remove" || entry.quantity <= 0) cart.splice(index, 1);
+      renderCart();
+    });
+
+    document.querySelector(".clear-cart").addEventListener("click", () => {
+      cart.length = 0;
+      renderCart();
+      showToast("Pedido limpo. Você pode montar novamente pelo cardápio.");
+    });
+
+    document.querySelector(".send-order").addEventListener("click", () => {
+      if (!cart.length) {
+        showToast("Adicione pelo menos um item antes de enviar.");
+        return;
+      }
+      window.open(whatsappUrl(cartMessage()), "_blank", "noopener");
     });
 
     updateWhatsLinks();
