@@ -502,6 +502,21 @@
       text-align: center;
     }
 
+    .cart-add-more {
+      padding: 0 16px 10px;
+    }
+
+    .add-more-items {
+      width: 100%;
+      border: 1px dashed rgba(37,211,102,.45);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(37,211,102,.08);
+      color: #b9f7cf;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
     .cart-item {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -661,6 +676,7 @@
       .cart-drawer { width: 100vw; border-left: 0; }
       .cart-header { padding: 14px 14px 12px; }
       .cart-items { padding: 12px 14px; }
+      .cart-add-more { padding: 0 14px 10px; }
       .cart-form { padding: 10px 14px; }
       .cart-footer { padding: 12px 14px 14px; }
       .send-order, .clear-cart { padding-top: 12px; padding-bottom: 12px; }
@@ -826,6 +842,10 @@
     </div>
 
     <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-add-more">
+      <button class="add-more-items" id="addMoreItems" type="button">+ Adicionar mais itens</button>
+    </div>
 
     <div class="cart-form" aria-label="Dados do pedido">
       <label class="wide-field">
@@ -1044,6 +1064,13 @@
 
     cartOverlay.addEventListener("click", closeCart);
     document.querySelector(".cart-close").addEventListener("click", closeCart);
+
+    document.getElementById("addMoreItems").addEventListener("click", () => {
+      closeCart();
+      setTimeout(() => {
+        document.getElementById("cardapio").scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 180);
+    });
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeCart();
