@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demonstração de página de pedidos para restaurantes e lanchonetes.">
+  <title>Lanche Prime | Pedido rápido no WhatsApp</title>
+  <style>
+    :root {
+      --bg: #120b08;
+      --panel: #1e130e;
+      --panel-2: #2a1a12;
+      --text: #fff7ed;
+      --muted: #d6c3b4;
+      --brand: #ff7a1a;
+      --brand-2: #ffb020;
+      --green: #25d366;
+      --line: rgba(255,255,255,.11);
+      --shadow: 0 18px 50px rgba(0,0,0,.38);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #3b1808 0, transparent 34rem), var(--bg);
+      color: var(--text);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(18,11,8,.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: -.03em;
+      font-size: 1.18rem;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #241006;
+      font-size: 1.05rem;
+      font-weight: 950;
+      box-shadow: 0 8px 24px rgba(255,122,26,.28);
+    }
+
+    .demo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,176,32,.4);
+      color: #ffd48a;
+      background: rgba(255,176,32,.09);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.06fr .94fr;
+      gap: 34px;
+      align-items: center;
+      padding: 58px 0 34px;
+    }
+
+    .eyebrow {
+      color: var(--brand-2);
+      font-weight: 850;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: .78rem;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 7vw, 4.9rem);
+      line-height: .95;
+      letter-spacing: -.07em;
+      margin: 0 0 18px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      line-height: 1.65;
+      margin: 0 0 26px;
+      max-width: 650px;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-weight: 850;
+      border: 1px solid transparent;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--green);
+      color: #062e16;
+      box-shadow: 0 14px 30px rgba(37,211,102,.22);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,.07);
+      border-color: var(--line);
+      color: var(--text);
+    }
+
+    .info-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .info-card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.045);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .info-card strong { display: block; margin-bottom: 4px; }
+    .info-card span { color: var(--muted); font-size: .9rem; }
+
+    .hero-visual {
+      position: relative;
+      min-height: 430px;
+    }
+
+    .plate {
+      position: absolute;
+      inset: 8% 4% auto auto;
+      width: min(92%, 440px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 48% 48%, #f5ba63 0 9%, transparent 10%),
+        radial-gradient(circle at 55% 43%, #321408 0 5%, transparent 6%),
+        radial-gradient(circle at 44% 58%, #321408 0 5%, transparent 6%),
+        radial-gradient(circle at 50% 50%, #f9d993 0 30%, #d98b35 31% 45%, #7e3516 46% 57%, #f4ead8 58% 68%, #d8c7b1 69% 73%, transparent 74%);
+      filter: drop-shadow(0 30px 50px rgba(0,0,0,.38));
+      opacity: .96;
+    }
+
+    .floating-card {
+      position: absolute;
+      left: 0;
+      bottom: 20px;
+      width: min(92%, 350px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px;
+      background: rgba(30,19,14,.84);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .floating-card .status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #91f2b3;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #36e26f;
+      box-shadow: 0 0 0 7px rgba(54,226,111,.12);
+    }
+
+    .order-preview {
+      display: grid;
+      gap: 9px;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .order-preview div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px dashed rgba(255,255,255,.12);
+      padding-bottom: 8px;
+    }
+
+    .order-preview div:last-child {
+      border-bottom: 0;
+      color: var(--text);
+      font-weight: 900;
+      padding-bottom: 0;
+    }
+
+    .section { padding: 44px 0; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.7rem, 4vw, 2.55rem);
+      letter-spacing: -.05em;
+    }
+
+    .section-head p { color: var(--muted); margin: 8px 0 0; }
+
+    .category-tabs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+    .category-tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #241006;
+      border-color: transparent;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025));
+    }
+
+    .item h3 { margin: 0 0 8px; font-size: 1.06rem; }
+    .item p { margin: 0; color: var(--muted); line-height: 1.5; font-size: .94rem; }
+
+    .buy {
+      display: grid;
+      justify-items: end;
+      align-content: space-between;
+      gap: 14px;
+    }
+
+    .price { color: #ffd08a; font-weight: 950; font-size: 1.1rem; white-space: nowrap; }
+
+    .add-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 13px;
+      color: #062e16;
+      background: var(--green);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .how {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      background: var(--panel);
+    }
+
+    .step-number {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #241006;
+      font-weight: 950;
+      margin-bottom: 14px;
+    }
+
+    .step h3 { margin: 0 0 8px; }
+    .step p { margin: 0; color: var(--muted); line-height: 1.55; }
+
+    .cta {
+      margin: 44px 0;
+      padding: 30px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #321307, #1e130e);
+      border: 1px solid rgba(255,176,32,.28);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .cta h2 { margin-bottom: 8px; }
+    .cta p { margin: 0; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      padding: 24px 0 92px;
+      font-size: .92rem;
+    }
+
+    .whats-float {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 999px;
+      padding: 14px 18px;
+      background: var(--green);
+      color: #062e16;
+      font-weight: 950;
+      box-shadow: 0 18px 38px rgba(0,0,0,.34);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 840px) {
+      .hero { grid-template-columns: 1fr; padding-top: 36px; }
+      .hero-visual { min-height: 330px; }
+      .plate { right: 0; width: min(78vw, 350px); }
+      .floating-card { width: min(92%, 330px); }
+      .menu-grid, .how { grid-template-columns: 1fr; }
+      .info-row { grid-template-columns: 1fr; }
+      .cta { align-items: stretch; flex-direction: column; }
+      .section-head { align-items: start; flex-direction: column; }
+    }
+
+    @media (max-width: 520px) {
+      .demo-badge { display: none; }
+      .item { grid-template-columns: 1fr; }
+      .buy { justify-items: start; grid-template-columns: 1fr auto; align-items: center; }
+      .whats-float span { display: none; }
+      .whats-float { width: 56px; height: 56px; padding: 0; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="Lanche Prime">
+        <span class="brand-mark">LP</span>
+        <span>Lanche Prime</span>
+      </a>
+      <span class="demo-badge">Página demonstrativa</span>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Pedido rápido sem aplicativo</div>
+        <h1>Seu lanche favorito direto no WhatsApp.</h1>
+        <p>Demonstração de cardápio digital para restaurantes e lanchonetes. O cliente escolhe, toca no botão e já envia o pedido pronto para o WhatsApp do estabelecimento.</p>
+        <div class="actions">
+          <a class="btn btn-primary whats-link" href="#" data-message="Olá! Quero fazer um pedido.">Pedir no WhatsApp</a>
+          <a class="btn btn-secondary" href="#cardapio">Ver cardápio</a>
+        </div>
+        <div class="info-row" aria-label="Informações do estabelecimento">
+          <div class="info-card"><strong>Entrega</strong><span>Até 40 minutos na região</span></div>
+          <div class="info-card"><strong>Pagamento</strong><span>Pix, cartão ou dinheiro</span></div>
+          <div class="info-card"><strong>Horário</strong><span>Hoje até 23h</span></div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="plate"></div>
+        <div class="floating-card">
+          <div class="status"><span class="dot"></span> Aberto agora</div>
+          <div class="order-preview">
+            <div><span>1x Prime Burger</span><strong>R$ 24,90</strong></div>
+            <div><span>1x Batata rústica</span><strong>R$ 14,90</strong></div>
+            <div><span>1x Refrigerante lata</span><strong>R$ 6,00</strong></div>
+            <div><span>Total estimado</span><strong>R$ 45,80</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cardapio" class="section">
+      <div class="section-head">
+        <div>
+          <h2>Cardápio</h2>
+          <p>Toque em adicionar para montar o pedido automaticamente.</p>
+        </div>
+      </div>
+
+      <nav class="category-tabs" aria-label="Categorias do cardápio">
+        <button class="tab active" data-category="lanches">Lanches</button>
+        <button class="tab" data-category="porcoes">Porções</button>
+        <button class="tab" data-category="combos">Combos</button>
+        <button class="tab" data-category="bebidas">Bebidas</button>
+      </nav>
+
+      <div class="menu-grid">
+        <article class="item" data-category="lanches">
+          <div><h3>Prime Burger</h3><p>Pão brioche, blend 160 g, queijo cheddar, alface, tomate e molho da casa.</p></div>
+          <div class="buy"><span class="price">R$ 24,90</span><button class="add-btn" data-item="Prime Burger" data-price="24,90">Adicionar</button></div>
+        </article>
+        <article class="item" data-category="lanches">
+          <div><h3>Bacon Duplo</h3><p>Dois blends, bacon crocante, cheddar duplo, cebola caramelizada e maionese defumada.</p></div>
+          <div class="buy"><span class="price">R$ 32,90</span><button class="add-btn" data-item="Bacon Duplo" data-price="32,90">Adicionar</button></div>
+        </article>
+        <article class="item" data-category="lanches">
+          <div><h3>Frango Crispy</h3><p>Frango empanado crocante, queijo, alface e molho especial levemente picante.</p></div>
+          <div class="buy"><span class="price">R$ 26,90</span><button class="add-btn" data-item="Frango Crispy" data-price="26,90">Adicionar</button></div>
+        </article>
+        <article class="item" data-category="lanches">
+          <div><h3>Veggie Prime</h3><p>Burger vegetal, queijo, rúcula, tomate confitado e maionese de ervas.</p></div>
+          <div class="buy"><span class="price">R$ 27,90</span><button class="add-btn" data-item="Veggie Prime" data-price="27,90">Adicionar</button></div>
+        </article>
+
+        <article class="item hidden" data-category="porcoes">
+          <div><h3>Batata rústica</h3><p>Batata em cubos com páprica, alecrim e molho da casa.</p></div>
+          <div class="buy"><span class="price">R$ 14,90</span><button class="add-btn" data-item="Batata rústica" data-price="14,90">Adicionar</button></div>
+        </article>
+        <article class="item hidden" data-category="porcoes">
+          <div><h3>Batata com cheddar e bacon</h3><p>Porção generosa com creme de cheddar e bacon crocante.</p></div>
+          <div class="buy"><span class="price">R$ 22,90</span><button class="add-btn" data-item="Batata com cheddar e bacon" data-price="22,90">Adicionar</button></div>
+        </article>
+        <article class="item hidden" data-category="porcoes">
+          <div><h3>Isca de frango</h3><p>Frango empanado em tiras, acompanha dois molhos.</p></div>
+          <div class="buy"><span class="price">R$ 25,90</span><button class="add-btn" data-item="Isca de frango" data-price="25,90">Adicionar</button></div>
+        </article>
+
+        <article class="item hidden" data-category="combos">
+          <div><h3>Combo individual</h3><p>Prime Burger, batata rústica e refrigerante lata.</p></div>
+          <div class="buy"><span class="price">R$ 39,90</span><button class="add-btn" data-item="Combo individual" data-price="39,90">Adicionar</button></div>
+        </article>
+        <article class="item hidden" data-category="combos">
+          <div><h3>Combo casal</h3><p>Dois lanches, batata com cheddar e duas bebidas.</p></div>
+          <div class="buy"><span class="price">R$ 69,90</span><button class="add-btn" data-item="Combo casal" data-price="69,90">Adicionar</button></div>
+        </article>
+        <article class="item hidden" data-category="combos">
+          <div><h3>Combo família</h3><p>Quatro lanches, duas porções e refrigerante 1,5 L.</p></div>
+          <div class="buy"><span class="price">R$ 119,90</span><button class="add-btn" data-item="Combo família" data-price="119,90">Adicionar</button></div>
+        </article>
+
+        <article class="item hidden" data-category="bebidas">
+          <div><h3>Refrigerante lata</h3><p>Coca-Cola, Guaraná, Sprite ou Fanta.</p></div>
+          <div class="buy"><span class="price">R$ 6,00</span><button class="add-btn" data-item="Refrigerante lata" data-price="6,00">Adicionar</button></div>
+        </article>
+        <article class="item hidden" data-category="bebidas">
+          <div><h3>Suco natural</h3><p>Laranja, maracujá ou abacaxi com hortelã.</p></div>
+          <div class="buy"><span class="price">R$ 9,90</span><button class="add-btn" data-item="Suco natural" data-price="9,90">Adicionar</button></div>
+        </article>
+        <article class="item hidden" data-category="bebidas">
+          <div><h3>Milk-shake</h3><p>Chocolate, morango ou Ovomaltine.</p></div>
+          <div class="buy"><span class="price">R$ 15,90</span><button class="add-btn" data-item="Milk-shake" data-price="15,90">Adicionar</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Como funciona</h2>
+          <p>Sem aplicativo, sem cadastro e sem complicação para o cliente.</p>
+        </div>
+      </div>
+      <div class="how">
+        <div class="step"><span class="step-number">1</span><h3>Escolhe no cardápio</h3><p>O cliente abre a página pelo QR Code ou link e toca nos itens desejados.</p></div>
+        <div class="step"><span class="step-number">2</span><h3>Pedido vai pronto</h3><p>A página monta uma mensagem organizada com itens e observações.</p></div>
+        <div class="step"><span class="step-number">3</span><h3>Você confirma</h3><p>O pedido chega no WhatsApp do estabelecimento para confirmação e entrega.</p></div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div>
+        <h2>Quer uma página assim para o seu negócio?</h2>
+        <p>Demonstração criada para mostrar como restaurantes e lanchonetes podem receber pedidos pelo WhatsApp.</p>
+      </div>
+      <a class="btn btn-primary whats-link" href="#" data-message="Olá! Quero saber como ter uma página de pedidos para meu negócio.">Falar agora</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong>Lanche Prime</strong> é uma página fictícia de demonstração. Os produtos, preços, horários e informações podem ser personalizados para cada cliente. Demonstração criada por Yrwen Technology.
+    </div>
+  </footer>
+
+  <a class="whats-float whats-link" href="#" data-message="Olá! Quero fazer um pedido." aria-label="Pedir pelo WhatsApp">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.83 9.83 0 0 0 12.04 2Zm0 18.03h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.13-1.47-.72-1.7-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.73-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+    <span>Pedir agora</span>
+  </a>
+
+  <script>
+    const WHATSAPP_NUMBER = "5511999999999";
+    const cart = [];
+
+    function whatsappUrl(message) {
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    }
+
+    function updateWhatsLinks() {
+      document.querySelectorAll(".whats-link").forEach((link) => {
+        link.href = whatsappUrl(link.dataset.message || "Olá!");
+      });
+    }
+
+    function addItem(item, price) {
+      cart.push({ item, price });
+      const lines = cart.map((entry, index) => `${index + 1}. ${entry.item} — R$ ${entry.price}`);
+      const message = `Olá! Quero fazer um pedido:\n\n${lines.join("\n")}\n\nNome:\nEndereço/retirada:\nForma de pagamento:\nObservações:`;
+      window.open(whatsappUrl(message), "_blank", "noopener");
+    }
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((entry) => entry.classList.remove("active"));
+        tab.classList.add("active");
+        const selected = tab.dataset.category;
+        document.querySelectorAll(".item").forEach((item) => {
+          item.classList.toggle("hidden", item.dataset.category !== selected);
+        });
+      });
+    });
+
+    document.querySelectorAll(".add-btn").forEach((button) => {
+      button.addEventListener("click", () => addItem(button.dataset.item, button.dataset.price));
+    });
+
+    updateWhatsLinks();
+  </script>
+</body>
+</html>
